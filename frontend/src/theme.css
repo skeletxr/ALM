@@ -1,0 +1,197 @@
+/* =====================================================================
+   ALM — Japandi design system
+   Japanese minimalism (ma · negative space) meets Scandinavian hygge.
+   Warm washi paper, sumi ink, a single clay accent, hairline rules.
+   ===================================================================== */
+
+:root {
+  /* Paper & ink */
+  --paper: #f4f1ea;
+  --paper-2: #efeae0;
+  --paper-3: #e8e2d6;
+  --ink: #2b2a28;
+  --ink-soft: #6b675f;
+  --ink-faint: #9a958b;
+  --hairline: #d9d2c5;
+
+  /* Accents — also the speech/music/sound color families */
+  --clay: #b07156;       /* sounds & ambience */
+  --clay-soft: #c89a82;
+  --sage: #8a9a7b;       /* music */
+  --sage-soft: #a8b59c;
+  --indigo: #3e4a59;     /* speech & voices */
+  --indigo-soft: #677382;
+
+  --speech: var(--indigo);
+  --music: var(--sage);
+  --sound: var(--clay);
+
+  /* Type */
+  --serif: "Zen Old Mincho", Georgia, serif;
+  --sans: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius: 2px;
+  --gap: clamp(1.25rem, 4vw, 3rem);
+  --maxw: 1080px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  /* faint paper grain */
+  background-image:
+    radial-gradient(circle at 25% 15%, rgba(176, 113, 86, 0.04) 0, transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(138, 154, 123, 0.045) 0, transparent 40%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* --- Layout ---------------------------------------------------------- */
+
+.app {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem) var(--gap) 6rem;
+}
+
+.section {
+  margin-top: clamp(2.5rem, 7vw, 5rem);
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.eyebrow .kana {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  color: var(--clay);
+  letter-spacing: 0;
+}
+
+.section-title {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  margin-bottom: 0.4rem;
+}
+
+.section-note {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  max-width: 56ch;
+  margin-bottom: 1.6rem;
+}
+
+/* ASCII divider */
+.divider {
+  font-family: var(--mono);
+  color: var(--ink-faint);
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  margin: clamp(2rem, 6vw, 4rem) 0 0;
+  user-select: none;
+}
+
+/* --- Cards ----------------------------------------------------------- */
+
+.card {
+  background: var(--paper-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.6rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+/* --- Group color helpers --------------------------------------------- */
+
+.is-speech { --c: var(--speech); }
+.is-music  { --c: var(--music); }
+.is-sound  { --c: var(--sound); }
+
+.dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--c, var(--ink-soft));
+}
+
+/* --- Buttons --------------------------------------------------------- */
+
+button {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+::selection {
+  background: var(--clay-soft);
+  color: var(--ink);
+}

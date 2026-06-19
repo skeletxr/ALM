@@ -1,0 +1,19 @@
+# --- Secrets ---
+.env
+
+# --- Python ---
+venv/
+__pycache__/
+*.pyc
+
+# --- Node / frontend build ---
+node_modules/
+dist/
+
+# --- Logs / temp ---
+*.log
+_temp_segment_*.wav
+
+# --- Bundled ffmpeg (install ffmpeg separately; binaries were never committed) ---
+ffmpeg-2025-10-01-git-1a02412170-full_build/
+*.7z
