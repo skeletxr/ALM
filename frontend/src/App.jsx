@@ -9,6 +9,7 @@ import TranscriptionPanel from "./components/TranscriptionPanel.jsx";
 import TimelinePanel from "./components/TimelinePanel.jsx";
 import ModelCards from "./components/ModelCards.jsx";
 import Legend from "./components/Legend.jsx";
+import ScenarioPanel from "./components/ScenarioPanel.jsx";
 
 function Section({ kana, eyebrow, title, note, children }) {
   return (
@@ -82,7 +83,7 @@ export default function App() {
           kana="流"
           eyebrow="the pipeline"
           title="How the machine listens"
-          note="Four quiet steps. Each lights as it completes — watch the sound travel through them."
+          note="Five quiet steps. Each lights as it completes — watch the sound travel through them."
         >
           <PipelineDiagram phases={result.phases} />
         </Section>
@@ -148,6 +149,23 @@ export default function App() {
               segments={result.segments}
               timelineInit={result.timelineInit}
               duration={result.meta?.duration}
+            />
+          </Section>
+        </>
+      )}
+
+      {(result.scenario || result.phases.timeline === "done") && (
+        <>
+          <Divider />
+          <Section
+            kana="測"
+            eyebrow="phase 05 · predict"
+            title="What is going on here"
+            note="Everything above — sounds, words, timing and energy — weighed together into a best guess at the scene, with the evidence for and against."
+          >
+            <ScenarioPanel
+              scenario={result.scenario}
+              pending={status === "streaming"}
             />
           </Section>
         </>

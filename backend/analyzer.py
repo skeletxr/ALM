@@ -5,7 +5,7 @@ Mirrors the four phases of the original CLI (ALM/transformer.py) but, instead of
 printing tables, yields structured events one at a time so a web frontend can
 render each phase live:
 
-    meta -> waveform -> overall -> transcription -> segment (xN) -> done
+    meta -> waveform -> overall -> transcription -> segment (xN) -> scenario -> done
 
 Each yielded item is a (event_name, data_dict) tuple. The model pipeline is
 loaded once (module-level singleton) and reused across requests.
@@ -23,6 +23,7 @@ import speech_recognition as sr
 from dotenv import load_dotenv
 
 from labels import group_for
+from scenario import predict_scenario
 
 load_dotenv()
 
@@ -178,6 +179,8 @@ def analyze(path, original_name=None):
     original_name = original_name or os.path.basename(path)
     wav_path, is_temp = _ensure_wav(path)
     temp_segments = []
+    meta_p = waveform_p = overall_p = transcription_p = None
+    seg_list = []
 
     try:
         # --- Phase 1: metadata + waveform -------------------------------------
@@ -186,7 +189,7 @@ def analyze(path, original_name=None):
         duration = len(data) / samplerate if samplerate else 0.0
         channels = 1 if data.ndim == 1 else data.shape[1]
 
-        yield "meta", {
+        meta_p = {
             "filename": original_name,
             "duration": round(duration, 2),
             "samplerate": int(samplerate),
@@ -194,10 +197,12 @@ def analyze(path, original_name=None):
             "filesize": os.path.getsize(path),
             "format": os.path.splitext(original_name)[1].lstrip(".").upper() or "WAV",
         }
-        yield "waveform", {
+        yield "meta", meta_p
+        waveform_p = {
             "peaks": _compute_peaks(data),
             "duration": round(duration, 2),
         }
+        yield "waveform", waveform_p
         yield "phase", {"name": "listen", "status": "done"}
 
         classifier = get_classifier()
@@ -207,9 +212,10 @@ def analyze(path, original_name=None):
         try:
             result = classifier(wav_path)
             labels = [_label_item(it) for it in result if it["score"] > SCORE_FLOOR]
-            yield "overall", {"labels": labels}
+            overall_p = {"labels": labels}
         except Exception as e:  # noqa: BLE001
-            yield "overall", {"labels": [], "error": str(e)}
+            overall_p = {"labels": [], "error": str(e)}
+        yield "overall", overall_p
         yield "phase", {"name": "classify", "status": "done"}
 
         # --- Phase 3: transcription ------------------------------------------
@@ -220,9 +226,10 @@ def analyze(path, original_name=None):
             text, err = _transcribe_google(wav_path)
             engine = "google"
         if text:
-            yield "transcription", {"text": text, "engine": engine, "error": None}
+            transcription_p = {"text": text, "engine": engine, "error": None}
         else:
-            yield "transcription", {"text": "", "engine": None, "error": err}
+            transcription_p = {"text": "", "engine": None, "error": err}
+        yield "transcription", transcription_p
         yield "phase", {"name": "transcribe", "status": "done"}
 
         # --- Phase 4: per-segment timeline -----------------------------------
@@ -247,12 +254,16 @@ def analyze(path, original_name=None):
             try:
                 seg_result = classifier(tmp.name)
                 top = seg_result[0]
-                yield "segment", {
+                seg_payload = {
                     "index": i,
                     "start": round(start_t, 2),
                     "end": round(end_t, 2),
                     **_label_item(top),
+                    # runner-ups feed the scenario engine (not shown in the timeline)
+                    "alts": [_label_item(a) for a in seg_result[1:4]],
                 }
+                seg_list.append(seg_payload)
+                yield "segment", seg_payload
             except Exception as e:  # noqa: BLE001
                 yield "segment", {
                     "index": i,
@@ -264,6 +275,20 @@ def analyze(path, original_name=None):
                     "error": str(e),
                 }
         yield "phase", {"name": "timeline", "status": "done"}
+
+        # --- Phase 5: scenario prediction ------------------------------------
+        yield "phase", {"name": "predict", "status": "start"}
+        try:
+            yield "scenario", predict_scenario(
+                meta=meta_p,
+                waveform=waveform_p,
+                overall=overall_p,
+                transcription=transcription_p,
+                segments=seg_list,
+            )
+        except Exception as e:  # noqa: BLE001
+            yield "scenario", {"error": str(e)}
+        yield "phase", {"name": "predict", "status": "done"}
 
         yield "done", {"segments": num_segments}
 

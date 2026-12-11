@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { uploadAudio, streamUrl } from "../lib/api.js";
 
-const PHASES = ["listen", "classify", "transcribe", "timeline"];
+const PHASES = ["listen", "classify", "transcribe", "timeline", "predict"];
 
 const emptyResult = () => ({
   meta: null,
@@ -9,6 +9,7 @@ const emptyResult = () => ({
   overall: null,
   transcription: null,
   timelineInit: null,
+  scenario: null,
   segments: [],
   phases: PHASES.reduce((acc, p) => ({ ...acc, [p]: "idle" }), {}),
 });
@@ -77,6 +78,9 @@ export function useAnalysisStream() {
       const seg = JSON.parse(e.data);
       setResult((r) => ({ ...r, segments: [...r.segments, seg] }));
     });
+    on("scenario", (e) =>
+      setResult((r) => ({ ...r, scenario: JSON.parse(e.data) }))
+    );
     on("done", () => {
       es.close();
       esRef.current = null;

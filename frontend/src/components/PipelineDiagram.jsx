@@ -3,6 +3,7 @@ const STATIONS = [
   { key: "classify", num: "02", title: "Classify", jp: "分", note: "AST · 527 sound events" },
   { key: "transcribe", num: "03", title: "Transcribe", jp: "言", note: "speech → text" },
   { key: "timeline", num: "04", title: "Timeline", jp: "時", note: "2-second windows" },
+  { key: "predict", num: "05", title: "Predict", jp: "測", note: "infer the scenario" },
 ];
 
 function statusGlyph(state) {
