@@ -45,7 +45,9 @@ def _find_ffmpeg():
             continue
         if "ffmpeg.exe" in files:
             return os.path.join(root, "ffmpeg.exe")
-    return None
+    # Linux/macOS (e.g. a VPS): fall back to a system-wide ffmpeg on PATH.
+    import shutil
+    return shutil.which("ffmpeg")
 
 
 _FFMPEG = _find_ffmpeg()
